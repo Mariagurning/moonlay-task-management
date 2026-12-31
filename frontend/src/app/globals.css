@@ -1,0 +1,134 @@
+*{
+ margin:0;
+ padding:0;
+ box-sizing:border-box;
+}
+body{
+ font-family:Arial,sans-serif;
+ color:#30263e;
+}
+main{
+ min-height:100dvh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ position:relative;
+ overflow:hidden;
+ padding:24px;
+ isolation:isolate;
+ background:linear-gradient(
+  180deg,#7775bd,#e69bb0 45%,#ffcc96 75%,#ad7699
+ );
+}
+main::before{
+ content:"";
+ position:absolute;
+ width:170px;
+ height:170px;
+ border-radius:50%;
+ background:#fff1bd;
+
+ top:20%;
+ left:15%;
+ box-shadow:0 0 100px 40px #ffda96aa;
+ z-index:-3;
+}
+main::after{
+ content:"";
+ position:absolute;
+ bottom:0;
+ left:0;
+ width:100%;
+ height:48%;
+ background:linear-gradient(#95698c,#44385f);
+ clip-path:polygon(
+ 0 20%,12% 38%,23% 17%,35% 42%,
+ 48% 58%,60% 35%,70% 44%,83% 10%,
+ 95% 30%,100% 20%,100% 100%,0 100%
+ );
+ z-index:-2;
+}
+section{
+ width:100%;
+ max-width:420px;
+ padding:42px 35px;
+ border-radius:30px;
+ background:rgba(255,255,255,.78);
+ backdrop-filter:blur(22px);
+ border:1px solid #ffffffaa;
+ box-shadow:0 20px 70px #44234435;
+ animation:appear .7s ease;
+}
+section>div:first-child{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ font-size:26px;
+ font-weight:800;
+ color:#81569b;
+ margin-bottom:32px;
+}
+h1{
+ font-size:30px;
+ letter-spacing:-1px;
+}
+p{
+ font-size:14px;
+ color:#665c71;
+ margin:10px 0 24px;
+}
+label{
+ display:block;
+ font-size:14px;
+ font-weight:600;
+ margin-bottom:20px;
+}
+input{
+ display:block;
+ width:100%;
+ padding:15px;
+ margin-top:8px;
+ border-radius:14px;
+ background:#ffffffcc;
+ border:1px solid #dccfe4;
+ font-size:16px;
+ outline:none;
+}
+input:focus{
+ border-color:#a477bf;
+ box-shadow:0 0 0 4px #a477bf22;
+}
+button{
+ cursor:pointer;
+ border:none;
+ transition:.3s;
+}
+form button{
+ width:100%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:10px;
+ padding:16px;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ border-radius:15px;
+ background:linear-gradient(120deg,#8458aa,#ac527c);
+ box-shadow:0 8px 24px #965fa344;
+}
+button:hover{
+ transform:translateY(-3px);
+}
+section>p:last-child{
+ text-align:center;
+ margin:28px 0 0;
+ font-size:12px;
+}
+p[role="alert"]{
+ color:#b42342;
+}
+@keyframes appear{
+ from{opacity:0;transform:translateY(25px)}
+ to{opacity:1;transform:translateY(0)}
+}
