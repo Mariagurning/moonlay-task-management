@@ -1,4 +1,6 @@
 "use client";
+import TaskActions from "./TaskActions";
+import TaskForm from "./TaskForm";
 import {useState,useEffect} from "react";
 import {LogOut,CheckSquare} from "lucide-react";
 
@@ -16,6 +18,9 @@ export default function Dashboard({name}:{name:string}){
  const [tasks,setTasks]=useState<Task[]>([]);
  const [error,setError]=useState("");
  const [loading,setLoading]=useState(true);
+ const [open,setOpen]=useState(false);
+ const [editing,setEditing]=useState<Task|undefined>(undefined);
+ const [refresh,setRefresh]=useState(0);
  const statuses=["Todo","In Progress","Done"];
 
  useEffect(()=>{
@@ -29,7 +34,7 @@ export default function Dashboard({name}:{name:string}){
   })
   .catch(()=>setError("Failed to load tasks. Please sign in again."))
   .finally(()=>setLoading(false));
- },[]);
+ },[refresh]);
 
  function logout(){
   sessionStorage.removeItem("token");
@@ -65,6 +70,7 @@ export default function Dashboard({name}:{name:string}){
    </div>
 
    <h2>My Workspace</h2>
+   <button className="newtask" onClick={()=>{setEditing(undefined);setOpen(true)}}>+ New Task</button>
    <div className="board">
     {statuses.map(s=>(
      <div className="column" key={s}>
@@ -75,6 +81,7 @@ export default function Dashboard({name}:{name:string}){
         <p>{t.description}</p>
         <small>📅 {t.deadline}</small>
         <p>👤 {t.assignee}</p>
+        <TaskActions id={t.id} status={t.status} onEdit={()=>{setEditing(t);setOpen(true)}} onChanged={()=>setRefresh(v=>v+1)}/>
        </article>
       ))}
       {!loading && !error &&
@@ -84,6 +91,7 @@ export default function Dashboard({name}:{name:string}){
     ))}
    </div>
   </div>
+  {open && <TaskForm task={editing} onClose={()=>setOpen(false)} onSaved={()=>{setOpen(false);setRefresh(v=>v+1)}}/>}
  </main>
  );
 }

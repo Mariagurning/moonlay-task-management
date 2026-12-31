@@ -217,3 +217,92 @@ article{
  .board{grid-template-columns:1fr}
  .stat{padding:15px}
 }
+.newtask{
+ background:#8056aa;
+ color:white;
+ padding:13px 22px;
+ border-radius:14px;
+ font-weight:600;
+ margin-top:16px;
+}
+.overlay{
+ position:fixed;
+ inset:0;
+ background:#29183966;
+ backdrop-filter:blur(8px);
+ display:grid;
+ place-items:center;
+ z-index:100;
+ padding:18px;
+}
+.taskform{
+ background:#fffafd;
+ border-radius:25px;
+ width:min(100%,440px);
+ padding:28px;
+ max-height:90dvh;
+ overflow:auto;
+ animation:appear .3s ease;
+}
+.taskform h2{
+ margin-bottom:24px;
+ color:#79499c;
+}
+.taskform select,.taskform textarea{
+ width:100%;
+ display:block;
+ border:1px solid #dfd3e8;
+ background:white;
+ border-radius:12px;
+ padding:13px;
+ margin-top:8px;
+ font:inherit;
+}
+.taskform textarea{
+ min-height:80px;
+ resize:vertical;
+}
+.taskform .cancel{
+ background:#eee5f6;
+ color:#764893;
+ margin-top:10px;
+ box-shadow:none;
+}
+.taskActions{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+}
+.taskActions button{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+ flex:1;
+ padding:10px;
+ border-radius:10px;
+ font-weight:600;
+ background:#eee4fa;
+ color:#75459d;
+}
+.taskActions button:last-child{
+ background:#ffe4e8;
+ color:#b83750;
+}
+.statusSelect{
+ width:100%;
+ padding:11px;
+ border-radius:10px;
+ border:1px solid #e1d6eb;
+ background:#faf6ff;
+ color:#72508f;
+ font-weight:600;
+ cursor:pointer;
+}
+article{
+ transition:.25s;
+}
+article:hover{
+ transform:translateY(-3px);
+ box-shadow:0 12px 25px #49325720;
+}
