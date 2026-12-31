@@ -1,4 +1,5 @@
 "use client";
+import Dashboard from "./Dashboard";
 
 import { useState } from "react";
 import { CheckSquare, ArrowRight } from "lucide-react";
@@ -36,13 +37,7 @@ export default function Home() {
     }
   }
 
-  if(name) return (
-    <main className="min-h-screen grid place-items-center">
-      <h1 className="text-3xl font-bold text-violet-700">
-        Welcome, {name}!
-      </h1>
-    </main>
-  );
+  if(name) return <Dashboard name={name}/>;
   return (
     <main className="min-h-screen flex items-center justify-center bg-linear-to-br from-violet-100 via-purple-50 to-pink-100 p-5">
       <section className="bg-white w-full max-w-md rounded-3xl shadow-xl shadow-violet-200/50 p-9">
