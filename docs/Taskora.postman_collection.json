@@ -1,0 +1,669 @@
+{
+  "info": {
+    "name": "Taskora | Task Management API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run all requests in order against a local Taskora test database with the demo users seeded. Start FastAPI on port 8000. Login stores a temporary JWT. The run creates, edits and deletes one test task. Saved responses are illustrative. Use a fresh run if interrupted. Do not export real credentials."
+  },
+  "item": [
+    {
+      "name": "API health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/",
+        "header": [],
+        "description": "Check that FastAPI is running."
+      },
+      "response": [
+        {
+          "name": "200 \u2022 API health",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/",
+            "header": [],
+            "description": "Check that FastAPI is running."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"API is running\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('API health', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d.message).to.eql('API is running');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sign in",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "description": "Use the seeded demo account. Token is scoped to this run.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 \u2022 Sign in",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/login",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use the seeded demo account. Token is scoped to this run.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"access_token\": \"example.jwt.placeholder\",\n  \"token_type\": \"bearer\",\n  \"name\": \"Maria\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Sign in', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d.access_token).to.be.a('string').and.not.empty;",
+              " pm.expect(d.token_type).to.eql('bearer');",
+              " pm.variables.set('token',d.access_token);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List assignees",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Pick a real user ID for the task."
+      },
+      "response": [
+        {
+          "name": "200 \u2022 List assignees",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Pick a real user ID for the task."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": 3,\n    \"name\": \"Clara\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"Daniel\"\n  },\n  {\n    \"id\": 1,\n    \"name\": \"Maria\"\n  }\n]",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('List assignees', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d).to.be.an('array').and.not.empty;",
+              " const u=d.find(x=>x.name==='Daniel') || d[0];",
+              " pm.expect(u.id).to.be.a('number');",
+              " pm.variables.set('assigneeId',u.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create task",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Create a disposable task. Save its ID for later requests.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Taskora demo\",\n  \"description\": \"Check dashboard layout\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": {{assigneeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "201 \u2022 Create task",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/tasks",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Create a disposable task. Save its ID for later requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Taskora demo\",\n  \"description\": \"Check dashboard layout\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": {{assigneeId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"title\": \"Taskora demo\",\n  \"description\": \"Check dashboard layout\",\n  \"status\": \"Todo\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": 2,\n  \"id\": 42,\n  \"assignee\": \"Daniel\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Create task', function () {",
+              " pm.response.to.have.status(201);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d.id).to.be.a('number').above(0);",
+              " pm.expect(d.assignee_id).to.eql(Number(pm.variables.get('assigneeId')));",
+              " pm.variables.set('taskId',d.id);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List tasks",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Verify that the new task was saved."
+      },
+      "response": [
+        {
+          "name": "200 \u2022 List tasks",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Verify that the new task was saved."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"title\": \"Taskora demo\",\n    \"description\": \"Check dashboard layout\",\n    \"status\": \"Todo\",\n    \"deadline\": \"2027-01-05\",\n    \"assignee_id\": 2,\n    \"id\": 42,\n    \"assignee\": \"Daniel\"\n  }\n]",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('List tasks', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d.some(x=>x.id===id && x.status==='Todo')).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Edit task",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Replace all editable fields.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Review dashboard\",\n  \"description\": \"Check dashboard layout\",\n  \"status\": \"In Progress\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": {{assigneeId}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 \u2022 Edit task",
+          "originalRequest": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Replace all editable fields.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Review dashboard\",\n  \"description\": \"Check dashboard layout\",\n  \"status\": \"In Progress\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": {{assigneeId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"title\": \"Review dashboard\",\n  \"description\": \"Check dashboard layout\",\n  \"status\": \"In Progress\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": 2,\n  \"id\": 42,\n  \"assignee\": \"Daniel\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Edit task', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d).to.include({id,title:'Review dashboard',status:'In Progress'});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Complete task",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/tasks/{{taskId}}/status",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Change only the status.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Done\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "200 \u2022 Complete task",
+          "originalRequest": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/tasks/{{taskId}}/status",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Change only the status.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Done\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"title\": \"Review dashboard\",\n  \"description\": \"Check dashboard layout\",\n  \"status\": \"Done\",\n  \"deadline\": \"2027-01-05\",\n  \"assignee_id\": 2,\n  \"id\": 42,\n  \"assignee\": \"Daniel\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Complete task', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d).to.include({id,status:'Done'});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete test task",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/tasks/{{taskId}}",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Remove the task created in this run."
+      },
+      "response": [
+        {
+          "name": "200 \u2022 Delete test task",
+          "originalRequest": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/tasks/{{taskId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Remove the task created in this run."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Task deleted successfully\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Delete test task', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d.message).to.eql('Task deleted successfully');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify deletion",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tasks",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "description": "Confirm that the test ID is gone. Other tasks may remain."
+      },
+      "response": [
+        {
+          "name": "200 \u2022 Verify deletion",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tasks",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "description": "Confirm that the test ID is gone. Other tasks may remain."
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[]",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Verify deletion', function () {",
+              " pm.response.to.have.status(200);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(id).to.be.above(0); pm.expect(d.some(x=>x.id===id)).to.eql(false);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject missing token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/users",
+        "header": [],
+        "description": "Check access without a bearer token."
+      },
+      "response": [
+        {
+          "name": "401 \u2022 Reject missing token",
+          "originalRequest": {
+            "method": "GET",
+            "url": "{{baseUrl}}/users",
+            "header": [],
+            "description": "Check access without a bearer token."
+          },
+          "status": "Unauthorized",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"detail\": \"Not authenticated\"\n}",
+          "_postman_previewlanguage": "json"
+        }
+      ],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Reject missing token', function () {",
+              " pm.response.to.have.status(401);",
+              " const d=pm.response.json();",
+              " const id=Number(pm.variables.get('taskId'));",
+              " pm.expect(d.detail).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "maria@example.com",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "Demo123!",
+      "type": "string"
+    }
+  ]
+}
