@@ -1,10 +1,12 @@
 "use client";
+import Register from "./Register";
 import Dashboard from "./Dashboard";
 
 import { useState } from "react";
 import { CheckSquare, ArrowRight } from "lucide-react";
 
 export default function Home() {
+  const [register,setRegister]=useState(false);
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
   const [error,setError] = useState("");
@@ -37,6 +39,7 @@ export default function Home() {
     }
   }
 
+  if(register) return <Register back={()=>setRegister(false)}/>;
   if(name) return <Dashboard name={name}/>;
   return (
     <main className="min-h-screen flex items-center justify-center bg-linear-to-br from-violet-100 via-purple-50 to-pink-100 p-5">
@@ -83,6 +86,7 @@ export default function Home() {
             <ArrowRight size={18}/>
           </button>
         </form>
+        <div className="switchAuth">Don&apos;t have an account? <button onClick={()=>setRegister(true)}>Sign up</button></div>
         <p className="text-center text-gray-400 text-xs mt-8">
           Taskora · Make every task count.
         </p>

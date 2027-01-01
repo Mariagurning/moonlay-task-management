@@ -637,3 +637,36 @@ body:has(.overlay) .aiToggle,
 body:has(.overlay) .aiWindow{
  display:none;
 }
+
+.switchAuth{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:7px;
+ margin-top:22px;
+ font-size:14px;
+ color:#63566e;
+ flex-wrap:wrap;
+}
+.switchAuth button{
+ background:transparent;
+ color:#784194;
+ font-weight:700;
+ font-size:14px;
+}
+.switchAuth button:hover{
+ text-decoration:underline;
+}
+.registerCard{
+ padding:30px;
+ margin-bottom:65px;
+}
+.registerCard label{
+ margin-bottom:14px;
+}
+.registerCard input{
+ padding:12px;
+}
+.registerCard>div:first-child{
+ margin-bottom:20px;
+}

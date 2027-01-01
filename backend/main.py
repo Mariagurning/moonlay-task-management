@@ -181,3 +181,44 @@ def chat(
     user: User = Depends(current_user)
 ):
     return {"answer": answer(db, data.question)}
+
+import re
+from sqlalchemy.exc import IntegrityError
+
+class Register(BaseModel):
+    name: str = Field(min_length=2,max_length=100)
+    email: str = Field(max_length=150)
+    password: str = Field(min_length=8,max_length=128)
+    confirm_password: str
+
+@app.post("/register",status_code=201)
+def register(data:Register,db:Session=Depends(get_db)):
+    email=data.email.strip().lower()
+    name=data.name.strip()
+
+    if len(name)<2:
+        raise HTTPException(400,"Invalid name")
+
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+",email):
+        raise HTTPException(400,"Invalid email")
+
+    if data.password != data.confirm_password:
+        raise HTTPException(400,"Passwords do not match")
+
+    if db.query(User).filter_by(email=email).first():
+        raise HTTPException(409,"Email already registered")
+
+    new_user=User(
+        name=name,
+        email=email,
+        password_hash=pwd.hash(data.password)
+    )
+
+    db.add(new_user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409,"Email already registered")
+
+    return {"message":"Account created successfully"}
