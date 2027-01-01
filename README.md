@@ -1,2 +1,83 @@
-# moonlay-task-management
-Simple Task Management App
+# Taskora
+
+Taskora is a shared task board built with Next.js, TypeScript, FastAPI and PostgreSQL. Sign in to create a task, assign it to a teammate and move it from **Todo** through **In Progress** to **Done**. The dashboard counts tasks by status. All signed-in users can view and manage the shared board.
+
+## Run locally
+
+Use Bash in Linux, WSL or GitHub Codespaces. The development environment used Python 3.14, Node.js 24 with npm, Docker and PostgreSQL 16. Start in the repository root.
+
+### 1. Start PostgreSQL
+
+For a fresh local setup, run the following once. The database password is for local development only.
+
+```bash
+docker run -d --name moonlay-db \
+  -e POSTGRES_USER=moonlay -e POSTGRES_PASSWORD=moonlay_dev \
+  -e POSTGRES_DB=task_db -p 127.0.0.1:5432:5432 \
+  -v moonlay_data:/var/lib/postgresql/data postgres:16
+```
+
+If the container already exists, use `docker start moonlay-db`. Wait until the following check reports that PostgreSQL accepts connections.
+
+```bash
+docker exec moonlay-db pg_isready -U moonlay -d task_db
+```
+
+### 2. Start the API
+
+```bash
+python3 -m venv backend/.venv
+source backend/.venv/bin/activate
+python -m pip install -r backend/requirements.txt
+if [ ! -f backend/.env ]; then
+  printf 'DATABASE_URL=postgresql+psycopg://moonlay:moonlay_dev@127.0.0.1:5432/task_db\nSECRET_KEY=%s\n' "$(python -c 'import secrets; print(secrets.token_hex(32))')" > backend/.env
+fi
+python backend/models.py
+python backend/seed.py
+python -m uvicorn main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
+```
+
+Keep `backend/.env` private. The setup preserves an existing file. If you use another database, update its connection URL before creating the tables. Leave the API running. [Interactive API documentation](http://127.0.0.1:8000/docs)
+
+### 3. Start the frontend
+
+Open a second terminal at the repository root.
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [Taskora](http://localhost:3000) or the forwarded port 3000 in Codespaces. Next.js forwards requests under `/api` to FastAPI on port 8000. Keep forwarded ports private.
+
+Sign in with **maria@example.com** and **Demo123!**. The seeded accounts **daniel@example.com** and **clara@example.com** share the same demo password. Use these accounts only for testing.
+
+Choose **New Task**, enter a title, description and deadline, and select an assignee. Edit the task, change its status or confirm deletion. The theme picker saves your choice in the browser.
+
+## API and tests
+
+[Postman collection](docs/Taskora.postman_collection.json) · [ERD image](docs/Taskora-ERD.png) · [Editable diagram](docs/Taskora-ERD.drawio)
+
+Import the collection into Postman and run it in order, or run the following from the repository root with the API running and demo accounts seeded.
+
+```bash
+npx --yes newman@6 run docs/Taskora.postman_collection.json
+```
+
+The collection uses `http://127.0.0.1:8000` by default. It signs in, selects an assignee, creates a test task, updates it, deletes it and verifies its removal. The last check expects an unauthenticated request to be rejected. A successful run has 10 assertions and zero failures. Example responses are illustrative.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | / | Check API availability |
+| POST | /login | Exchange email and password for a two-hour JWT |
+| GET | /users | List assignee IDs and names |
+| GET | /tasks | List all tasks |
+| POST | /tasks | Create a task |
+| PUT | /tasks/{task_id} | Replace editable fields |
+| PATCH | /tasks/{task_id}/status | Update status only |
+| DELETE | /tasks/{task_id} | Delete a task |
+
+All user and task requests require `Authorization: Bearer <token>`. Each task references one user through `tasks.assignee_id`. A user may have any number of tasks.
+
+![Taskora database diagram](docs/Taskora-ERD.png)
