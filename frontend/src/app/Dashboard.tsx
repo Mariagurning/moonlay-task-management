@@ -1,4 +1,5 @@
 "use client";
+import Chatbot from "./Chatbot";
 import TaskActions from "./TaskActions";
 import TaskForm from "./TaskForm";
 import {useState,useEffect} from "react";
@@ -92,6 +93,7 @@ export default function Dashboard({name}:{name:string}){
    </div>
   </div>
   {open && <TaskForm task={editing} onClose={()=>setOpen(false)} onSaved={()=>{setOpen(false);setRefresh(v=>v+1)}}/>}
+   <Chatbot/>
  </main>
  );
 }

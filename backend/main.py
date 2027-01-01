@@ -171,3 +171,13 @@ def change_status(
     db.commit()
     db.refresh(task)
     return task_response(task)
+
+from assistant_api import Question, answer
+
+@app.post("/chat")
+def chat(
+    data: Question,
+    db: Session = Depends(get_db),
+    user: User = Depends(current_user)
+):
+    return {"answer": answer(db, data.question)}

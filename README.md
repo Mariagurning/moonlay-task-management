@@ -81,3 +81,64 @@ The collection uses `http://127.0.0.1:8000` by default. It signs in, selects an 
 All user and task requests require `Authorization: Bearer <token>`. Each task references one user through `tasks.assignee_id`. A user may have any number of tasks.
 
 ![Taskora database diagram](docs/Taskora-ERD.png)
+
+## Taskora AI Assistant
+
+Taskora integrates an AI-powered chatbot that allows users to retrieve task information using natural language.
+
+### Technologies
+
+- AI Model: Google Gemini 3.1 Flash-Lite
+- Backend: FastAPI
+- Database: PostgreSQL
+- ORM: SQLAlchemy
+- HTTP Client: Python urllib
+- Authentication: JWT
+
+### How It Works
+
+1. The user submits a question through the chatbot.
+2. FastAPI validates the JWT token.
+3. Gemini classifies the question into a supported intent.
+4. SQLAlchemy retrieves the relevant task information.
+5. The backend formats the response and returns it to the chatbot.
+
+### AI Chatbot Configuration
+
+1. Generate an API key at https://aistudio.google.com/api-keys
+2. Add the following variable to backend/.env
+
+```
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+3. Restart the FastAPI backend.
+4. Start the frontend and log in.
+5. Click the Taskora AI button on the dashboard.
+
+The chatbot requires an internet connection and a valid Gemini API key. Core task management features remain available without Gemini.
+
+### Supported Questions
+
+| Example Question | Intent |
+|---|---|
+| Tampilkan tugas yang belum selesai | open |
+| Berapa tugas yang sudah selesai? | count_done |
+| Apa saja deadline hari ini? | today |
+| Siapa assignee tugas Design Dashboard? | owner |
+
+### Chatbot API
+
+- Method: POST
+- Endpoint: /chat
+- Authentication: Bearer JWT
+- Request body: {"question":"Berapa tugas yang sudah selesai?"}
+- Example response: {"answer":"Kerja bagus! Sudah ada 3 tugas yang selesai. ✨"}
+
+### Privacy and Limitations
+
+- Only the question and classification instructions are sent to Gemini.
+- Database records are processed by the backend.
+- The chatbot supports read-only task queries.
+- Each question is processed independently.
+- API keys must remain private and excluded from Git.

@@ -541,3 +541,99 @@ body:has(.overlay) .scenery{
   transition:none!important;
  }
 }
+
+.aiToggle{
+ position:fixed;
+ bottom:18px;
+ left:18px;
+ z-index:80;
+ display:flex;
+ align-items:center;
+ gap:8px;
+ padding:13px 18px;
+ color:white;
+ background:linear-gradient(135deg,#8455bd,#bd639e);
+ border-radius:30px;
+ font-weight:bold;
+ box-shadow:0 8px 25px #693a8b44;
+}
+.aiWindow{
+ position:fixed;
+ bottom:85px;
+ left:18px;
+ width:min(360px,90vw);
+ height:min(460px,70dvh);
+ background:#fffafd;
+ border-radius:24px;
+ box-shadow:0 16px 60px #30204040;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+ z-index:95;
+ animation:appear .3s ease;
+}
+.aiHeader{
+ display:flex;
+ gap:10px;
+ align-items:center;
+ padding:18px;
+ color:white;
+ font-weight:bold;
+ background:linear-gradient(120deg,#8051b1,#bc6697);
+}
+.aiHeader button{
+ margin-left:auto;
+ background:none;
+ color:white;
+}
+.aiMessages{
+ flex:1;
+ overflow:auto;
+ padding:16px;
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+}
+.bubble{
+ padding:13px 15px;
+ border-radius:18px;
+ max-width:85%;
+ font-size:14px;
+ line-height:1.5;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.bubble.bot{
+ align-self:flex-start;
+ background:#eee5f9;
+ color:#4e356c;
+}
+.bubble.user{
+ align-self:flex-end;
+ background:#8655b4;
+ color:white;
+}
+.aiInput{
+ display:flex;
+ align-items:center;
+ padding:12px;
+ gap:8px;
+ background:white;
+}
+.aiInput input{
+ margin:0;
+ min-width:0;
+ flex:1;
+ font-size:14px;
+}
+.aiInput button{
+ padding:13px;
+ display:flex;
+ background:#8353ae;
+ color:white;
+ border-radius:14px;
+}
+body:has(.overlay) .aiToggle,
+body:has(.overlay) .aiWindow{
+ display:none;
+}
