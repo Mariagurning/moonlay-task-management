@@ -647,6 +647,55 @@
           }
         }
       ]
+    },
+    {
+      "name": "Taskora AI Assistant",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/chat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question\": \"Berapa tugas yang sudah selesai?\"}"
+        },
+        "description": "Ask Gemini about tasks. Requires a configured Gemini API key."
+      },
+      "response": [
+        {
+          "name": "Success",
+          "originalRequest": {
+            "method": "POST",
+            "url": "{{baseUrl}}/chat",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question\": \"Berapa tugas yang sudah selesai?\"}"
+            },
+            "description": "Ask Gemini about tasks. Requires a configured Gemini API key."
+          },
+          "status": "OK",
+          "code": 200,
+          "body": "{\"answer\": \"Kerja bagus! Sudah ada 3 tugas yang selesai. \\u2728\"}"
+        }
+      ]
     }
   ],
   "variable": [
