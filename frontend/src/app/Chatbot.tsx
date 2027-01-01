@@ -1,8 +1,10 @@
 "use client";
+import {useWorkspace,workspaceHeaders} from "./WorkspaceContext";
 import {useState,useEffect,useRef} from "react";
 import {Bot,Send,X} from "lucide-react";
 
 export default function Chatbot(){
+ const {active}=useWorkspace();
  const [open,setOpen]=useState(false);
  const [text,setText]=useState("");
  const [loading,setLoading]=useState(false);
@@ -28,7 +30,7 @@ export default function Chatbot(){
     method:"POST",
     headers:{
      "Content-Type":"application/json",
-     Authorization:"Bearer "+sessionStorage.getItem("token")
+     ...workspaceHeaders(active),Authorization:"Bearer "+sessionStorage.getItem("token")
     },
     body:JSON.stringify({question})
    });

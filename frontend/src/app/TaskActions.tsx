@@ -1,4 +1,5 @@
 "use client";
+import {useWorkspace,workspaceHeaders} from "./WorkspaceContext";
 import {useState} from "react";
 import {Pencil,Trash2} from "lucide-react";
 
@@ -12,6 +13,7 @@ type Props={
 export default function TaskActions({
  id,status,onEdit,onChanged
 }:Props){
+ const {active}=useWorkspace();
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState("");
 
@@ -29,7 +31,7 @@ export default function TaskActions({
     method,
     headers:{
      "Content-Type":"application/json",
-     Authorization:"Bearer "+sessionStorage.getItem("token")
+     ...workspaceHeaders(active),Authorization:"Bearer "+sessionStorage.getItem("token")
     },
     body:value?JSON.stringify({status:value}):undefined
    });

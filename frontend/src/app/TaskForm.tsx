@@ -1,4 +1,5 @@
 "use client";
+import {useWorkspace,workspaceHeaders} from "./WorkspaceContext";
 import {useState,useEffect} from "react";
 
 type User={id:number;name:string};
@@ -6,10 +7,11 @@ type User={id:number;name:string};
 export default function TaskForm(
  {onClose,onSaved,task}:{
  onClose:()=>void;
- task?:{id:number;title:string;description:string;status:string;deadline:string;assignee_id:number};
+ task?:{id:number;title:string;description:string;status:string;deadline:string;deadline_time?:string|null;assignee_id:number};
  onSaved:()=>void;
  }
 ){
+ const {active}=useWorkspace();
  const [users,setUsers]=useState<User[]>([]);
  const [error,setError]=useState("");
  const [saving,setSaving]=useState(false);
@@ -17,7 +19,7 @@ export default function TaskForm(
  useEffect(()=>{
   fetch("/api/users",{
    headers:{
-    Authorization:"Bearer "+sessionStorage.getItem("token")
+    ...workspaceHeaders(active),Authorization:"Bearer "+sessionStorage.getItem("token")
    }
   }).then(async r=>{
    if(!r.ok) throw new Error();
@@ -30,6 +32,7 @@ export default function TaskForm(
   const form=new FormData(e.currentTarget);
   const data={
    ...Object.fromEntries(form),
+   deadline_time:form.get("deadline_time") || null,
    assignee_id:Number(form.get("assignee_id"))
   };
   setSaving(true);
@@ -39,7 +42,7 @@ export default function TaskForm(
     method:task?"PUT":"POST",
     headers:{
      "Content-Type":"application/json",
-     Authorization:"Bearer "+sessionStorage.getItem("token")
+     ...workspaceHeaders(active),Authorization:"Bearer "+sessionStorage.getItem("token")
     },
     body:JSON.stringify(data)
    });
@@ -73,6 +76,9 @@ export default function TaskForm(
    </label>
    <label>Deadline
     <input type="date" name="deadline" defaultValue={task?.deadline} required/>
+   </label>
+   <label>Deadline Time (WIB)
+    <input type="time" name="deadline_time" defaultValue={task?.deadline_time?.slice(0,5) || ""}/>
    </label>
    <label>Assignee
     <select name="assignee_id" key={users.length} defaultValue={task?.assignee_id} required>

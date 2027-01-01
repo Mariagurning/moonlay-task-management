@@ -670,3 +670,58 @@ body:has(.overlay) .aiWindow{
 .registerCard>div:first-child{
  margin-bottom:20px;
 }
+
+.teamPanel{
+ margin:20px 0;
+ background:#ffffff88;
+ border-radius:18px;
+ padding:15px;
+}
+.teamTools{
+ display:flex;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+}
+.teamTools select{
+ padding:12px;
+ border-radius:12px;
+ border:1px solid #dccde9;
+ background:white;
+ color:#654378;
+ font-weight:600;
+ max-width:100%;
+}
+.teamPanel button{
+ background:#8255ac;
+ color:white;
+ padding:12px 16px;
+ border-radius:12px;
+ font-weight:600;
+}
+
+.teamPanel p{
+ margin:10px 0;
+}
+.inviteBox{
+ margin-top:16px;
+ padding:16px;
+ background:#ffffffcc;
+ border-radius:16px;
+}
+.inviteBox button{
+ background:#287a60;
+ margin-right:8px;
+}
+.inviteBox button:last-child{
+ background:#bc4765;
+}
+@media(max-width:600px){
+ .teamTools select{
+  width:100%;
+ }
+ .teamPanel button{
+  font-size:12px;
+  padding:11px;
+ }
+}

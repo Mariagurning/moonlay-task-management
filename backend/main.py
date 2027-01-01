@@ -1,3 +1,7 @@
+from fastapi import Header
+from workspace import active_workspace, workspace_users, valid_member
+from datetime import time
+from workspace import personal_workspace
 import os
 import jwt
 from datetime import datetime, timedelta, timezone
@@ -44,7 +48,7 @@ def login(data: Login, db: Session = Depends(get_db)):
         "name": user.name
     }
 
-def current_user(token=Depends(security), db: Session = Depends(get_db)):
+def current_user(x_workspace_id: int | None = Header(None), token=Depends(security), db: Session = Depends(get_db)):
     try:
         payload = jwt.decode(
             token.credentials,
@@ -55,6 +59,7 @@ def current_user(token=Depends(security), db: Session = Depends(get_db)):
         user = db.get(User, int(payload["sub"]))
         if not user:
             raise HTTPException(401, "User not found")
+        user.active_wid = active_workspace(db,user.id,x_workspace_id)
         return user
     except (jwt.InvalidTokenError, ValueError, TypeError):
         raise HTTPException(401, "Invalid or expired token")
@@ -64,7 +69,7 @@ def get_users(
     db: Session = Depends(get_db),
     user: User = Depends(current_user)
 ):
-    users = db.query(User).order_by(User.name).all()
+    users = workspace_users(db,user.active_wid)
     return [
         {"id": u.id, "name": u.name}
         for u in users
@@ -80,6 +85,7 @@ class TaskInput(BaseModel):
     description: str = Field(min_length=1)
     status: Literal["Todo", "In Progress", "Done"]
     deadline: date
+    deadline_time: time | None = None
     assignee_id: int = Field(gt=0)
 
 def task_response(t):
@@ -89,6 +95,7 @@ def task_response(t):
         "description": t.description,
         "status": t.status,
         "deadline": t.deadline,
+        "deadline_time": t.deadline_time,
         "assignee_id": t.assignee_id,
         "assignee": t.assignee.name
     }
@@ -98,7 +105,7 @@ def get_tasks(
     db: Session = Depends(get_db),
     user: User = Depends(current_user)
 ):
-    tasks = db.query(Task).order_by(Task.id.desc()).all()
+    tasks = db.query(Task).filter_by(workspace_id=user.active_wid).order_by(Task.id.desc()).all()
     return [task_response(t) for t in tasks]
 
 @app.post("/tasks", status_code=201)
@@ -107,10 +114,10 @@ def create_task(
     db: Session = Depends(get_db),
     user: User = Depends(current_user)
 ):
-    if not db.get(User, data.assignee_id):
+    if not valid_member(db,user.active_wid,data.assignee_id):
         raise HTTPException(404, "Assignee not found")
 
-    task = Task(**data.model_dump())
+    task = Task(**data.model_dump(), workspace_id=user.active_wid)
     db.add(task)
     db.commit()
     db.refresh(task)
@@ -123,11 +130,11 @@ def update_task(
     db: Session = Depends(get_db),
     user: User = Depends(current_user)
 ):
-    task = db.get(Task, task_id)
+    task = db.query(Task).filter_by(id=task_id, workspace_id=user.active_wid).first()
     if not task:
         raise HTTPException(404, "Task not found")
 
-    if not db.get(User, data.assignee_id):
+    if not valid_member(db,user.active_wid,data.assignee_id):
         raise HTTPException(404, "Assignee not found")
 
     for key, value in data.model_dump().items():
@@ -143,7 +150,7 @@ def delete_task(
     db: Session = Depends(get_db),
     user: User = Depends(current_user)
 ):
-    task = db.get(Task, task_id)
+    task = db.query(Task).filter_by(id=task_id, workspace_id=user.active_wid).first()
 
     if not task:
         raise HTTPException(404, "Task not found")
@@ -162,7 +169,7 @@ def change_status(
     db: Session = Depends(get_db),
     user: User = Depends(current_user)
 ):
-    task = db.get(Task, task_id)
+    task = db.query(Task).filter_by(id=task_id, workspace_id=user.active_wid).first()
 
     if not task:
         raise HTTPException(404, "Task not found")
@@ -180,7 +187,7 @@ def chat(
     db: Session = Depends(get_db),
     user: User = Depends(current_user)
 ):
-    return {"answer": answer(db, data.question)}
+    return {"answer": answer(db, data.question, user.active_wid)}
 
 import re
 from sqlalchemy.exc import IntegrityError
@@ -222,3 +229,6 @@ def register(data:Register,db:Session=Depends(get_db)):
         raise HTTPException(409,"Email already registered")
 
     return {"message":"Account created successfully"}
+
+from teams import setup_teams
+setup_teams(app,get_db,current_user)

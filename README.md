@@ -142,3 +142,26 @@ The chatbot requires an internet connection and a valid Gemini API key. Core tas
 - The chatbot supports read-only task queries.
 - Each question is processed independently.
 - API keys must remain private and excluded from Git.
+
+## Personal and Team Workspaces
+
+- User registration with password validation
+- Automatic personal workspace creation
+- Private task management
+- Team creation and member invitations
+- Accept or reject invitations
+- Workspace-based task assignment
+- Deadline date and time (WIB)
+- Workspace-aware AI assistant
+
+### Workspace Database Setup
+
+For a fresh installation, run the following command after creating the tables and seeding demo users, before starting FastAPI.
+
+    docker exec -i moonlay-db psql -v ON_ERROR_STOP=1 -U moonlay -d task_db < backend/workspace.sql
+
+Use the database name configured in DATABASE_URL if different.
+
+Team invitations are delivered through in-app notifications using registered email addresses.
+
+The X-Workspace-Id request header selects a team workspace. Without this header, the API uses the authenticated user's personal workspace.

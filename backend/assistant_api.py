@@ -52,13 +52,13 @@ def classify(text):
     except Exception:
         raise HTTPException(503,"Gemini unavailable")
 
-def answer(db, question):
+def answer(db, question, workspace_id):
     result = classify(question)
     intent = result.get("intent")
     title = str(result.get("title","")).strip()
 
     if intent == "count_done":
-        total = db.query(Task).filter(
+        total = db.query(Task).filter(Task.workspace_id == workspace_id).filter(
             Task.status == "Done"
         ).count()
         if total == 0:
@@ -68,7 +68,7 @@ def answer(db, question):
         else:
             return f"Luar biasa! {total} tugas sudah selesai. Pertahankan semangatnya! 🎉"
 
-    rows = db.query(Task, User.name).join(
+    rows = db.query(Task, User.name).filter(Task.workspace_id == workspace_id).join(
         User, Task.assignee_id == User.id
     )
 

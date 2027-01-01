@@ -1,3 +1,4 @@
+from sqlalchemy import Time
 from sqlalchemy import (
     Column, Integer, String, Text,
     Date, ForeignKey, CheckConstraint
@@ -18,6 +19,7 @@ class User(Base):
     tasks = relationship("Task", back_populates="assignee")
 
 class Task(Base):
+    workspace_id = Column(Integer, nullable=False)
     __tablename__ = "tasks"
 
     id = Column(Integer, primary_key=True)
@@ -26,6 +28,7 @@ class Task(Base):
     description = Column(Text, nullable=False)
     status = Column(String(20), default="Todo", nullable=False)
     deadline = Column(Date, nullable=False)
+    deadline_time = Column(Time, nullable=True)
     assignee_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     assignee = relationship("User", back_populates="tasks")

@@ -1,4 +1,6 @@
 "use client";
+import Workspace from "./Workspace";
+import {WorkspaceContext,useWorkspace,workspaceHeaders} from "./WorkspaceContext";
 import Chatbot from "./Chatbot";
 import TaskActions from "./TaskActions";
 import TaskForm from "./TaskForm";
@@ -11,11 +13,13 @@ type Task = {
  description:string;
  status:string;
  deadline:string;
+ deadline_time?:string|null;
  assignee:string;
  assignee_id:number;
 };
 
-export default function Dashboard({name}:{name:string}){
+function Board({name}:{name:string}){
+ const {active,onChange}=useWorkspace();
  const [tasks,setTasks]=useState<Task[]>([]);
  const [error,setError]=useState("");
  const [loading,setLoading]=useState(true);
@@ -27,7 +31,7 @@ export default function Dashboard({name}:{name:string}){
  useEffect(()=>{
   const token=sessionStorage.getItem("token");
   fetch("/api/tasks",{
-   headers:{Authorization:`Bearer ${token}`}
+   headers:{...workspaceHeaders(active),Authorization:`Bearer ${token}`}
   })
   .then(async res=>{
    if(!res.ok) throw new Error();
@@ -52,6 +56,7 @@ export default function Dashboard({name}:{name:string}){
      <LogOut size={18}/> Logout
     </button>
    </header>
+   <Workspace active={active} onChange={onChange}/>
 
    <h1>Hello, {name}! 👋</h1>
    <p>Small steps today, big achievements tomorrow.</p>
@@ -80,7 +85,7 @@ export default function Dashboard({name}:{name:string}){
        <article key={t.id}>
         <h3>{t.title}</h3>
         <p>{t.description}</p>
-        <small>📅 {t.deadline}</small>
+        <small>📅 {t.deadline} {t.deadline_time && (" • " + t.deadline_time.slice(0,5) + " WIB")}</small>
         <p>👤 {t.assignee}</p>
         <TaskActions id={t.id} status={t.status} onEdit={()=>{setEditing(t);setOpen(true)}} onChanged={()=>setRefresh(v=>v+1)}/>
        </article>
@@ -95,5 +100,17 @@ export default function Dashboard({name}:{name:string}){
   {open && <TaskForm task={editing} onClose={()=>setOpen(false)} onSaved={()=>{setOpen(false);setRefresh(v=>v+1)}}/>}
    <Chatbot/>
  </main>
+ );
+}
+
+export default function Dashboard({name}:{name:string}){
+ const [active,setActive]=useState(0);
+
+ return (
+  <WorkspaceContext.Provider value={{
+   active,onChange:setActive
+  }}>
+   <Board key={active} name={name}/>
+  </WorkspaceContext.Provider>
  );
 }
