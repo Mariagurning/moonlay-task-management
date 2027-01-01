@@ -1,6 +1,6 @@
 # Taskora
 
-Taskora is a shared task board built with Next.js, TypeScript, FastAPI and PostgreSQL. Sign in to create a task, assign it to a teammate and move it from **Todo** through **In Progress** to **Done**. The dashboard counts tasks by status. All signed-in users can view and manage the shared board.
+Taskora is a personal and team task manager built with Next.js, TypeScript, FastAPI and PostgreSQL. Track Todo, In Progress and Done tasks in separate workspaces. Each new account starts with a private board.
 
 ## Run locally
 
@@ -23,7 +23,9 @@ If the container already exists, use `docker start moonlay-db`. Wait until the f
 docker exec moonlay-db pg_isready -U moonlay -d task_db
 ```
 
-### 2. Start the API
+### 2. Initialize a fresh database and start the API
+
+Use the same database for Python and psql. Check any existing DATABASE_URL and backend/.env first. Run models.py, seed.py and workspace.sql once on a fresh database. For an existing workspace installation, activate the virtual environment and run only the uvicorn command. Back up legacy boards and decide ownership of existing tasks before migrating them.
 
 ```bash
 python3 -m venv backend/.venv
@@ -34,6 +36,7 @@ if [ ! -f backend/.env ]; then
 fi
 python backend/models.py
 python backend/seed.py
+docker exec -i moonlay-db psql -v ON_ERROR_STOP=1 -U moonlay -d task_db < backend/workspace.sql
 python -m uvicorn main:app --app-dir backend --reload --host 0.0.0.0 --port 8000
 ```
 
@@ -59,109 +62,27 @@ Choose **New Task**, enter a title, description and deadline, and select an assi
 
 [Postman collection](docs/Taskora.postman_collection.json) · [ERD image](docs/Taskora-ERD.png) · [Editable diagram](docs/Taskora-ERD.drawio)
 
-Import the collection into Postman and run it in order, or run the following from the repository root with the API running and demo accounts seeded.
+
+Run one folder at a time in Postman or use Newman with the API running.
 
 ```bash
-npx --yes newman@6 run docs/Taskora.postman_collection.json
+npx --yes newman@6 run docs/Taskora.postman_collection.json --folder Core
 ```
 
-The collection uses `http://127.0.0.1:8000` by default. It signs in, selects an assignee, creates a test task, updates it, deletes it and verifies its removal. The last check expects an unauthenticated request to be rejected. A successful run has 10 assertions and zero failures. Example responses are illustrative.
+- **Core** signs in as Maria, checks personal assignees, creates, edits, completes and deletes a task, then checks unauthenticated access. The optional deadline time uses HH:MM in WIB.
+- **Workspace** creates a permanent test account and team, invites the account by email address, accepts the invitation and checks membership. Use a disposable database.
+- **AI** requires a configured Gemini key. Saved responses are illustrative.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | / | Check API availability |
-| POST | /login | Exchange email and password for a two-hour JWT |
-| GET | /users | List assignee IDs and names |
-| GET | /tasks | List all tasks |
-| POST | /tasks | Create a task |
-| PUT | /tasks/{task_id} | Replace editable fields |
-| PATCH | /tasks/{task_id}/status | Update status only |
-| DELETE | /tasks/{task_id} | Delete a task |
+### Try a team
 
-All user and task requests require `Authorization: Bearer <token>`. Each task references one user through `tasks.assignee_id`. A user may have any number of tasks.
+Register with POST /register or use the demo accounts. As Maria, create a team and invite daniel@example.com. As Daniel, open notifications and accept the in-app invitation. Switch between Personal and the team to check the task list, assignees and dashboard counts. Only the owner invites members.
 
-![Taskora database diagram](docs/Taskora-ERD.png)
+Use POST /login and send `Authorization: Bearer <token>`. GET /workspaces lists memberships. POST /teams creates a team and POST /teams/{wid}/invite invites a registered email. GET /invitations lists pending invitations. POST /invitations/{iid} accepts or declines with a boolean `accept` field.
 
-## Taskora AI Assistant
+For team requests include `X-Workspace-Id: <team id>`. Omit it for personal requests. This applies to GET /users, GET and POST /tasks, PUT and DELETE /tasks/{task_id}, PATCH /tasks/{task_id}/status and POST /chat.
 
-Taskora integrates an AI-powered chatbot that allows users to retrieve task information using natural language.
+### Optional Taskora AI
 
-### Technologies
+Add `GEMINI_API_KEY` to `backend/.env` using your own key from [Google AI Studio](https://aistudio.google.com/api-keys). Restart FastAPI and open the chat button on the dashboard. Keep credentials out of Git. Core task management works without Gemini.
 
-- AI Model: Google Gemini 3.1 Flash-Lite
-- Backend: FastAPI
-- Database: PostgreSQL
-- ORM: SQLAlchemy
-- HTTP Client: Python urllib
-- Authentication: JWT
-
-### How It Works
-
-1. The user submits a question through the chatbot.
-2. FastAPI validates the JWT token.
-3. Gemini classifies the question into a supported intent.
-4. SQLAlchemy retrieves the relevant task information.
-5. The backend formats the response and returns it to the chatbot.
-
-### AI Chatbot Configuration
-
-1. Generate an API key at https://aistudio.google.com/api-keys
-2. Add the following variable to backend/.env
-
-```
-GEMINI_API_KEY=your_gemini_api_key_here
-```
-
-3. Restart the FastAPI backend.
-4. Start the frontend and log in.
-5. Click the Taskora AI button on the dashboard.
-
-The chatbot requires an internet connection and a valid Gemini API key. Core task management features remain available without Gemini.
-
-### Supported Questions
-
-| Example Question | Intent |
-|---|---|
-| Tampilkan tugas yang belum selesai | open |
-| Berapa tugas yang sudah selesai? | count_done |
-| Apa saja deadline hari ini? | today |
-| Siapa assignee tugas Design Dashboard? | owner |
-
-### Chatbot API
-
-- Method: POST
-- Endpoint: /chat
-- Authentication: Bearer JWT
-- Request body: {"question":"Berapa tugas yang sudah selesai?"}
-- Example response: {"answer":"Kerja bagus! Sudah ada 3 tugas yang selesai. ✨"}
-
-### Privacy and Limitations
-
-- Only the question and classification instructions are sent to Gemini.
-- Database records are processed by the backend.
-- The chatbot supports read-only task queries.
-- Each question is processed independently.
-- API keys must remain private and excluded from Git.
-
-## Personal and Team Workspaces
-
-- User registration with password validation
-- Automatic personal workspace creation
-- Private task management
-- Team creation and member invitations
-- Accept or reject invitations
-- Workspace-based task assignment
-- Deadline date and time (WIB)
-- Workspace-aware AI assistant
-
-### Workspace Database Setup
-
-For a fresh installation, run the following command after creating the tables and seeding demo users, before starting FastAPI.
-
-    docker exec -i moonlay-db psql -v ON_ERROR_STOP=1 -U moonlay -d task_db < backend/workspace.sql
-
-Use the database name configured in DATABASE_URL if different.
-
-Team invitations are delivered through in-app notifications using registered email addresses.
-
-The X-Workspace-Id request header selects a team workspace. Without this header, the API uses the authenticated user's personal workspace.
+Gemini classifies the question and extracts a task title when needed. The backend queries the active workspace using SQLAlchemy and returns an Indonesian answer. Questions go to Gemini, so avoid sensitive details. Try “Berapa tugas yang sudah selesai?” or “Apa saja tugas yang deadline hari ini?”
